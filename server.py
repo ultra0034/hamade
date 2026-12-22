@@ -21,6 +21,7 @@ STATIC = db.ROOT / 'static'
 REDIRECTS = json.loads((db.ROOT / 'content' / 'redirects.json').read_text('utf-8'))   # addresses of the previous website
 MAX_FORM, MAX_UPLOAD = 2 << 20, 200 << 20
 SECURE = os.environ.get('HAMADE_HTTPS') == '1'          # set behind an HTTPS proxy
+NOINDEX = os.environ.get('HAMADE_NOINDEX') == '1'     # keep a test site out of search results
 PROXY = os.environ.get('HAMADE_TRUST_PROXY') == '1'     # take the client address from X-Forwarded-For
 CSP = ("default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; object-src 'self'; frame-src 'self' https://www.youtube-nocookie.com; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
@@ -80,6 +81,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'same-origin')
         self.send_header('Content-Security-Policy', CSP)
+        if NOINDEX:
+            self.send_header('X-Robots-Tag', 'noindex')
         for k, v in headers:
             self.send_header(k, v)
         self.end_headers()

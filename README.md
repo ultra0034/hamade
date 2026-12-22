@@ -54,7 +54,17 @@ HTTPS 리버스 프록시(nginx, Caddy 등) 뒤에서 실행하세요.
 | `HAMADE_ORIGIN` | 공개 주소. 예: `https://towa-denki.co.jp` (canonical·사이트맵에 사용) |
 | `HAMADE_HTTPS=1` | 쿠키를 HTTPS 전용으로 |
 | `HAMADE_TRUST_PROXY=1` | 프록시가 넘긴 접속자 IP 사용 |
+| `HAMADE_NOINDEX=1` | 시험용 사이트를 검색 결과에서 제외 |
 | `HAMADE_DATA` | DB·업로드 저장 위치 (기본 `data/`) |
+
+## 시험 배포
+
+- **화면만 (GitHub Pages)**: 아래 명령으로 공개 페이지를 `preview/`에 내보냅니다. 관리자와 문의 전송은 동작하지 않습니다.
+- **관리자 포함 (Render)**: `render.yaml`로 배포합니다. 시험용 설정이라 재시작하면 관리자에서 바꾼 내용이 사라집니다. 실제 운영에는 영구 디스크를 붙이고 `HAMADE_DATA`를 그 경로로 지정하세요.
+
+```bash
+python3 tools/export.py
+```
 
 ## 테스트
 

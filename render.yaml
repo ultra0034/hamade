@@ -1,0 +1,20 @@
+# Trial deployment. For production add a persistent disk, point HAMADE_DATA at it and remove HAMADE_NOINDEX.
+services:
+  - type: web
+    name: hamade
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: HAMADE_ORIGIN="${HAMADE_ORIGIN:-$RENDER_EXTERNAL_URL}" python3 server.py --host 0.0.0.0 --port $PORT
+    healthCheckPath: /robots.txt
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: HAMADE_HTTPS
+        value: "1"
+      - key: HAMADE_TRUST_PROXY
+        value: "1"
+      - key: HAMADE_NOINDEX
+        value: "1"
+      - key: HAMADE_ADMIN_PASSWORD
+        generateValue: true
