@@ -49,7 +49,7 @@ class View:
     # ---- lists ----
     def dashboard(self):
         t = self.t
-        cards = ''.join('<a class="card" href="/admin/%s/"><span>%s</span><b>%d</b></a>' % (k, d['label'][self.l], len(db.items(k, self.site, True))) for k, d in KINDS.items())
+        cards = ''.join('<a class="card" href="/admin/%s/"><span>%s</span><b>%d</b></a>' % (k, d['label'][self.l], len(db.items(k, d.get('only') or self.site, True))) for k, d in KINDS.items())
         return self.shell(t('대시보드', 'ダッシュボード'), '''<div class="cards">%s</div>
 <div class="quick"><a class="btn" href="/admin/news/new">%s</a><a class="btn sub" href="/admin/product/new">%s</a></div><h2>%s</h2>%s''' % (
             cards, t('+ 공지 올리기', '+ お知らせを掲載'), t('+ 제품 추가', '+ 製品を追加'), t('최근 문의', '最近のお問い合わせ'), self.inquiry_table(5)), 'home')
@@ -66,6 +66,7 @@ class View:
 
     def list(self, kind, q='', msg=''):
         d, t = KINDS[kind], self.t
+        self.site = d.get('only') or self.site
         rows = db.items(kind, self.site, True)
         if d.get('order'):
             rows.sort(key=lambda r: (str(r.get(d['order'], '')), r['id']), reverse=True)
@@ -83,14 +84,14 @@ class View:
         th = ''.join('<th>%s</th>' % fd['label'][self.l] for fd in fds) + '<th>%s</th>' % t('상태', '状態')
         body = '''%s<div class="bar"><form><input type="hidden" name="l" value="%s"><input type="search" name="q" value="%s" placeholder="%s" aria-label="%s"></form><a class="btn" href="/admin/%s/new?l=%s">+ %s</a></div>
 <div class="tw"><table><thead><tr>%s</tr></thead><tbody>%s</tbody></table></div>''' % (
-            self.tabs('/admin/%s/' % kind), self.site, e(q), t('검색', '検索'), t('검색', '検索'), kind, self.site, t('새로 만들기', '新規作成'), th, tr or '<tr><td colspan="9" class="none">%s</td></tr>' % t('항목이 없습니다.', '項目がありません。'))
+            '' if d.get('only') else self.tabs('/admin/%s/' % kind), self.site, e(q), t('검색', '検索'), t('검색', '検索'), kind, self.site, t('새로 만들기', '新規作成'), th, tr or '<tr><td colspan="9" class="none">%s</td></tr>' % t('항목이 없습니다.', '項目がありません。'))
         return self.shell(d['label'][self.l], body, kind, msg)
 
     # ---- edit form ----
     def options(self, fd):
         if fd['options'] == 'category':
             return [(c['slug'], c['name']) for c in db.items('category', self.site, True)]
-        return {'tags': [(t, t) for t in NEWS_TAGS[self.site]], 'sections': SECTIONS[self.site]}.get(fd['options'], fd['options']) if isinstance(fd['options'], str) else fd['options']
+        return {'tags': [(t, t) for t in NEWS_TAGS.get(self.site, [])], 'sections': SECTIONS[self.site]}.get(fd['options'], fd['options']) if isinstance(fd['options'], str) else fd['options']
 
     def field(self, fd, v, err=''):
         t, k, ty = self.t, fd['key'], fd['type']
@@ -121,6 +122,7 @@ class View:
 
     def edit(self, kind, it=None, errors=None, msg=''):
         d, t, errors = KINDS[kind], self.t, errors or {}
+        self.site = d.get('only') or self.site
         it = it or {'id': None, 'slug': '', 'sort': 0, 'status': 'published', **({'date': date.today().isoformat()} if kind == 'news' else {})}
         body = ''.join(self.field(fd, it.get(fd['key']), errors.get(fd['key'])) for fd in d['fields'])
         side = '<div class="f"><label for="f-status">%s</label><select id="f-status" name="status">%s</select></div>' % (
@@ -162,6 +164,7 @@ class View:
     def save(self, kind, id_, form):
         """Returns (new id, None) on success or (None, html) with errors."""
         d, t = KINDS[kind], self.t
+        self.site = d.get('only') or self.site
         old = db.item_by_id(kind, id_) if id_ else None
         data, errs = self.validate(d['fields'], form)
         slug = old['slug'] if old else '%s-%x' % (date.today().strftime('%Y%m%d'), time.time_ns() // 1000 % 16**6)

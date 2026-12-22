@@ -71,7 +71,7 @@ def nav_groups():
             sub = [(c['name'], U('/products/%s/' % c['slug'])) for c in items('category')] + sub
         if sub:
             out.append((label, U('/products/') if key == 'products' else sub[0][1], key, sub))
-    out.insert(2, (L('お知らせ', 'News'), U('/news/'), 'news', []))
+    out.insert(2, (L('お知らせ', 'News (Japanese)'), '/news/', 'news', []))     # Japanese only
     other = group('other')
     if items('faq'):
         other.insert(0, (L('よくあるご質問', 'FAQ'), U('/faq/')))
@@ -263,8 +263,10 @@ def home():
            (L('お問い合わせ', 'Contact'), U('/contact/'), L('製品・導入のご相談はこちら', 'Talk to our team'), L('問い合わせる', 'Contact us'))]
     panels = ''.join('<a class="panel%s" href="%s"><div class="bg b%d"></div><div class="p-in"><span class="p-label">%s</span><p class="p-title">%s</p><span class="p-go">%s <i>→</i></span></div></a>' % (
         '' if n else ' active', e(h), n + 1, l, t, g) for n, (l, h, t, g) in enumerate(p for p in pan if p[1]))
-    news_all = news_sorted()
+    news_all = news_sorted() if LANG.get() == 'ja' else []
     pin = ''.join('<a href="%s"><span class="flag hot">%s</span>%s<i>→</i></a>' % (e(U('/news/%s/' % n['slug'])), e(n.get('tag') or ''), e(n['title'])) for n in news_all if n.get('pinned'))
+    latest = '' if LANG.get() == 'en' else '''<section class="news" id="news"><div class="wrap"><div class="news-top"><div><p class="eyebrow">News</p><h2>お知らせ</h2></div><a class="more" href="/news/">すべて見る →</a></div><div class="news-list">%s</div></div></section>
+''' % (news_rows(news_all[:5]) or '<p class="empty">現在お知らせはありません。</p>')
     body = f'''<section class="hero" id="hero" aria-label="{e(s.get('company', ''))}"><div class="hero-stick">
 <div class="hero-media" id="heroMedia"><video id="heroVideo" src="{e(md.safe_url(s.get('hero_video') or '/static/video.mp4'))}" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
 <h1 class="hero-word" id="heroWord" aria-label="HAMADE">{word}</h1>
@@ -280,8 +282,7 @@ def home():
 <section class="values" id="products"><div class="wrap val-head"><div><p class="eyebrow">Products</p><h2 style="margin-top:14px">{L('海の現場のために。<br>HAMADEが創るモノ', 'Made for life at sea')}</h2></div>
 <div class="arrows"><button id="prev" aria-label="{L('前へ', 'Previous')}">{ARR % 'M15 6l-6 6 6 6'}</button><button id="next" aria-label="{L('次へ', 'Next')}">{ARR % 'M9 6l6 6-6 6'}</button></div></div>
 <div class="track" id="track">{cards}</div></section>
-<section class="news" id="news"><div class="wrap"><div class="news-top"><div><p class="eyebrow">News</p><h2>{L('お知らせ', 'News')}</h2></div><a class="more" href="{U('/news/')}">{L('すべて見る', 'See all')} →</a></div><div class="news-list">{news_rows(news_all[:5]) or '<p class="empty">%s</p>' % L('現在お知らせはありません。', 'No news yet.')}</div></div></section>
-<section class="history"><div class="wrap his-grid"><aside class="his-aside"><h2>{L('HAMADEが歩んできた道', 'The road so far')}</h2><div class="his-year" id="hisYear" aria-hidden="true"></div>
+{latest}<section class="history"><div class="wrap his-grid"><aside class="his-aside"><h2>{L('HAMADEが歩んできた道', 'The road so far')}</h2><div class="his-year" id="hisYear" aria-hidden="true"></div>
 <div class="his-era" id="hisEra"></div><div class="his-progress" aria-hidden="true"><i id="hisBar"></i></div><a class="pill" href="{U('/history/')}" style="margin-top:28px">{L('年表ページへ', 'Full timeline')}</a></aside>
 <ol class="his-list">{hl}</ol></div></section>
 <section class="panels" id="panels" aria-label="{L('ショートカット', 'Quick links')}">{panels}</section>'''
@@ -401,7 +402,7 @@ def news_index(q):
     title = L('お知らせ', 'News')
     return layout(title, head(title, 'News', [(title, None)]) + '<div class="wrap sub"><nav class="tabs" aria-label="Category">%s</nav><div class="news-list">%s</div>%s</div>' % (
         tabs, news_rows(rows[(page - 1) * per:page * per]) or '<p class="empty">%s</p>' % L('お知らせはありません。', 'No news yet.'),
-        '<nav class="pager" aria-label="Pages">%s</nav>' % pg if last > 1 else ''), 'news', path='/news/')
+        '<nav class="pager" aria-label="Pages">%s</nav>' % pg if last > 1 else ''), 'news')
 
 
 def news(slug, drafts=False):
@@ -495,12 +496,13 @@ def urls():
         kinds = {k: items(k) for k in ('category', 'product', 'news', 'page', 'history', 'faq')}
         newest = lambda *ks: max((x['updated_at'] for k in ks for x in kinds[k]), default=0)
         out += [(U('/'), max(newest(*kinds), db.settings(lang).get('updated_at', 0))), (U('/products/'), newest('category', 'product')),
-                (U('/news/'), newest('news')), (U('/history/'), newest('history')), (U('/contact/'), db.settings(lang).get('updated_at', 0))]
+                (U('/history/'), newest('history')), (U('/contact/'), db.settings(lang).get('updated_at', 0))]
         out += [(U('/faq/'), newest('faq'))] if kinds['faq'] else []
         cats = [c['slug'] for c in kinds['category']]
         out += [(U('/products/%s/' % c['slug']), c['updated_at']) for c in kinds['category']]
         out += [(U('/products/%s/%s/' % (p['category'], p['slug'])), p['updated_at']) for p in kinds['product'] if p.get('category') in cats]
-        out += [(U('/news/%s/' % n['slug']), n['updated_at']) for n in kinds['news']]
+        if lang == 'ja':
+            out += [('/news/', newest('news'))] + [('/news/%s/' % n['slug'], n['updated_at']) for n in kinds['news']]
         out += [(U('/%s/' % p['slug']), p['updated_at']) for p in kinds['page'] if not p['slug'].endswith('-notes')]
     return out
 

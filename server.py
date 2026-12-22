@@ -217,6 +217,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send('', 301, headers=[('Location', '/' + quote(p.strip('/')) + '/')])
         if p == '/' and self.wants_english():
             return self.send('', 302, headers=[('Location', '/en/'), ('Vary', 'Accept-Language, Cookie'), ('Cache-Control', 'no-store')])
+        if p == '/en/news' or p.startswith('/en/news/'):     # notices are Japanese only
+            return self.send('', 301, headers=[('Location', '/news/')])
         if public.LANG.get() == 'en':
             p = p[3:]
         parts, drafts = p.strip('/').split('/'), bool(self.user)

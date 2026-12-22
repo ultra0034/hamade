@@ -4,7 +4,7 @@ Field: (key, (ko, ja) label, type, options). Types: text, area, md, date, number
 `req` = required. Fields named in `list` are shown as columns in the admin list.
 """
 LANGS = {'ja': ('일본어 사이트', '日本語サイト'), 'en': ('영어 사이트', '英語サイト')}
-NEWS_TAGS = {'ja': ['お知らせ', '重要', '製品', 'EMS', '採用', '展示会', 'カレンダー'], 'en': ['News', 'Important', 'Products', 'Events', 'Calendar']}
+NEWS_TAGS = {'ja': ['お知らせ', '重要', '製品', 'EMS', '採用', '展示会', 'カレンダー']}      # notices are published in Japanese only
 SECTIONS = {'ja': [('company', '会社情報'), ('products', '製品情報'), ('recruit', '採用情報'), ('other', 'その他')],
             'en': [('company', 'About'), ('products', 'Products'), ('recruit', 'Careers'), ('other', 'Other')]}
 ICONS = ['squid', 'bulb', 'rod', 'fish', 'shell', 'drop', 'chip', 'box']
@@ -17,7 +17,7 @@ def f(key, ko, ja, type_='text', **o):
 KINDS = {
     'news': {
         'label': ('공지사항', 'お知らせ'), 'list': ['date', 'tag', 'title', 'file'], 'auto_slug': True, 'order': 'date',
-        'path': '/news/{slug}/',
+        'path': '/news/{slug}/', 'only': 'ja',
         'fields': [
             f('title', '제목', 'タイトル', req=1),
             f('date', '게시일', '掲載日', 'date', req=1),

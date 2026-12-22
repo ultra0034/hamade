@@ -161,14 +161,17 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(self.admin('/admin/news/%s/delete' % id_, {'csrf': self.admin.csrf}).status, 303)
         self.assertEqual(self.web(path).status, 404)
 
-    def test_english_is_separate(self):
-        path = self.slug(self.news(l='en', title='English only', tag='News'))
-        self.assertTrue(path.startswith('/en/'))
-        self.assertNotIn('English only', self.web('/news/').text)
+    def test_notices_are_japanese_only(self):
+        path = self.slug(self.news(l='en', title='日本語だけ'))
+        self.assertTrue(path.startswith('/news/'))
+        self.assertIn('日本語だけ', self.web('/news/').text)
+        self.assertNotIn('日本語だけ', self.web('/en/').text)
+        self.assertEqual(self.web('/en/news/').headers['Location'], '/news/')
+        self.assertNotIn('class="langs"', self.admin('/admin/news/').text)
 
     def test_every_form_saves_unchanged(self):
         for kind in ('product', 'category', 'page', 'history', 'faq', 'news'):
-            for lang in ('ja', 'en'):
+            for lang in ('ja',) if kind == 'news' else ('ja', 'en'):
                 id_ = re.search(r'/admin/%s/(\d+)' % kind, self.admin('/admin/%s/?l=%s' % (kind, lang)).text)[1]
                 self.assertEqual(self.admin('/admin/%s/%s' % (kind, id_)).status, 200)
                 self.assertEqual(self.admin('/admin/%s/new?l=%s' % (kind, lang)).status, 200)
