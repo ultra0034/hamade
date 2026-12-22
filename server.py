@@ -136,7 +136,6 @@ class Handler(BaseHTTPRequestHandler):
                 pass
             self.token = c['hsid'].value if 'hsid' in c else ''
             self.site = c['site'].value if 'site' in c else ''
-            self.lang = 'ja' if 'lang' in c and c['lang'].value == 'ja' else 'ko'
             self.user = db.session(self.token)
             fn()
         except Error as x:
@@ -271,18 +270,15 @@ class Handler(BaseHTTPRequestHandler):
     def admin_get(self, p):
         if p == '/admin':
             return self.redirect('/admin/')
-        if p == '/admin/lang':
-            to = 'ja' if self.q.get('to') == 'ja' else 'ko'
-            return self.redirect('/admin/', [self.cookie('lang', to, 31536000)])
         if not self.user and DEMO:
             return self.redirect(self.path if re.match(r'/admin(?![\\/]{2})', self.path) else '/admin/', [self.cookie('hsid', db.guest(), db.SESSION_SECONDS, '/')])
         if not self.user:
-            return self.page(admin.login_page(self.lang))
+            return self.page(admin.login_page())
         site = 'en' if self.q.get('l') == 'en' else 'ja'
-        v, parts = admin.View(self.user, self.lang, site), p.strip('/').split('/')[1:]
-        msg = {'saved': v.t('저장했습니다.', '保存しました。'), 'deleted': v.t('삭제했습니다.', '削除しました。'), 'added': v.t('추가했습니다.', '追加しました。'),
-               'badpw': v.t('비밀번호를 확인하세요. 새 비밀번호는 10자 이상이어야 합니다.', 'パスワードをご確認ください。10文字以上必要です。'),
-               'taken': v.t('이미 있는 아이디입니다.', 'すでに存在するIDです。')}.get(self.q.get('m'), '')
+        v, parts = admin.View(self.user, site), p.strip('/').split('/')[1:]
+        msg = {'saved': '保存しました。', 'deleted': '削除しました。', 'added': '追加しました。',
+               'badpw': 'パスワードをご確認ください。10文字以上必要です。',
+               'taken': 'すでに存在するIDです。'}.get(self.q.get('m'), '')
         if not parts:
             return self.page(v.dashboard())
         k, rest = parts[0], parts[1:]
@@ -309,22 +305,21 @@ class Handler(BaseHTTPRequestHandler):
             raise Error(404, 'not found')
         if self.p == '/admin/login':
             f = self.form()
-            t = lambda ko, ja: ja if self.lang == 'ja' else ko
             if limited(('login', self.ip()), 10, 600):
-                return self.send(admin.login_page(self.lang, t('시도 횟수가 많습니다. 10분 뒤 다시 시도하세요.', '試行回数が多すぎます。10分後にお試しください。')), 429)
+                return self.send(admin.login_page('試行回数が多すぎます。10分後にお試しください。'), 429)
             token = db.login(f.get('name', ''), f.get('pw', ''))
             if not token:
-                return self.send(admin.login_page(self.lang, t('아이디 또는 비밀번호가 맞지 않습니다.', 'IDまたはパスワードが正しくありません。')), 401)
+                return self.send(admin.login_page('IDまたはパスワードが正しくありません。'), 401)
             _hits.pop(('login', self.ip()), None)
             return self.redirect('/admin/', [self.cookie('hsid', token, db.SESSION_SECONDS, '/')])
         if not self.user:
-            raise Error(401, '다시 로그인하세요 / 再度ログインしてください')
+            raise Error(401, '再度ログインしてください。')
         ajax = self.p in ('/admin/upload', '/admin/extract', '/admin/preview')
         f = {} if ajax else self.form()
         given = self.headers.get('X-CSRF', '') if ajax else f.get('csrf', '')
         if not secrets.compare_digest(given.encode(), self.user['csrf'].encode()):
             raise Error(403, 'invalid csrf token')
-        v, parts = admin.View(self.user, self.lang, 'en' if f.get('l') == 'en' else 'ja'), self.p.strip('/').split('/')[1:]
+        v, parts = admin.View(self.user, 'en' if f.get('l') == 'en' else 'ja'), self.p.strip('/').split('/')[1:]
         if ajax:
             return getattr(self, parts[0])(v)
         self.admin_post(v, parts, f)
@@ -395,7 +390,7 @@ class Handler(BaseHTTPRequestHandler):
         data = self.body(MAX_UPLOAD)
         kind, ext = sniff(data)
         if not kind:
-            raise Error(415, v.t('PDF, JPG, PNG, WebP, GIF, MP4만 올릴 수 있습니다.', 'PDF・JPG・PNG・WebP・GIF・MP4のみアップロードできます。'))
+            raise Error(415, 'PDF・JPG・PNG・WebP・GIF・MP4のみアップロードできます。')
         stem = re.sub(r'[^\w-]+', '-', unquote(self.headers.get('X-Filename', '')).rsplit('.', 1)[0]).strip('-')[:40] or 'file'
         name = '%s-%s%s' % (stem, secrets.token_hex(4), ext)
         path = db.UPLOADS / name
@@ -406,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
                 out['text'] = pdf.extract(path)
             except ValueError:
                 path.unlink()
-                raise Error(422, v.t('PDF를 열 수 없습니다. 손상되었거나 암호가 걸린 파일인지 확인하세요.', 'PDFを開けません。破損またはパスワード保護をご確認ください。'))
+                raise Error(422, 'PDFを開けません。破損またはパスワード保護をご確認ください。')
         self.json(out)
 
     def extract(self, v):
@@ -418,7 +413,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json({'text': pdf.extract(f)})
                 except ValueError:
                     break
-        raise Error(422, v.t('이 PDF에서는 텍스트를 가져올 수 없습니다.', 'このPDFからテキストを取得できません。'))
+        raise Error(422, 'このPDFからテキストを取得できません。')
 
     def preview(self, v):
         self.json({'html': md.render(self.body(MAX_FORM).decode('utf-8', 'replace'))})
@@ -450,7 +445,7 @@ def main():
     o = a.parse_args()
     pw = db.init()
     if pw and not os.environ.get('HAMADE_ADMIN_PASSWORD'):
-        print('\n  관리자 계정 / 管理者アカウント  ID: admin   PW: %s\n  (이 비밀번호는 다시 표시되지 않습니다)\n' % pw)
+        print('\n  管理者アカウント  ID: admin   PW: %s\n  （このパスワードは再表示されません）\n' % pw)
     print('http://%s:%d/   admin: /admin/' % (o.host, o.port))
     sys.stdout.flush()
     ThreadingHTTPServer((o.host, o.port), Handler).serve_forever()

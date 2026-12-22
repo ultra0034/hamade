@@ -62,7 +62,7 @@ def convert_admin(page, base):
         attr, url = m[1], html.unescape(m[2])
         if url.startswith('/static/'):
             url = base + url
-        elif url.startswith('/admin/lang') or url.startswith('/uploads/'):
+        elif url.startswith('/uploads/'):
             url = '#'
         elif url.startswith('/admin'):
             url = home + '/' + admin_file(url) + '/'
@@ -107,7 +107,7 @@ def main():
             while todo:
                 u = todo.pop()
                 key = admin_file(u)
-                if key in seen or re.match(r'/admin/(lang|logout|account)', u):
+                if key in seen or re.match(r'/admin/(logout|account)', u):
                     continue
                 with web.open('http://127.0.0.1:%d%s' % (port, u), timeout=20) as r:
                     page = r.read().decode()

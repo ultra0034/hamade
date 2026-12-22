@@ -210,7 +210,12 @@ class SiteTest(unittest.TestCase):
                 c = Client('http://127.0.0.1:%d' % port)
                 self.assertEqual(c('/admin/news/').headers['Location'], '/admin/news/')
                 page = c('/admin/news/').text
-                self.assertIn('데모 모드', page)
+                self.assertIn('デモモード', page)
+                for u in ('/admin/', '/admin/news/new', '/admin/product/', '/admin/settings/', '/admin/inquiries/'):
+                    self.assertIsNone(re.search('[가-힣]', c(u).text), u)      # the admin is in Japanese only
+                for l in ('ja', 'en'):                    # each tab edits its own site
+                    self.assertIn('name="l" value="%s"' % l, c('/admin/faq/new?l=' + l).text)
+                    self.assertIn('?l=%s" aria-current' % l, c('/admin/faq/?l=' + l).text)
                 csrf = re.search(r'data-csrf="([^"]+)"', page)[1]
                 self.assertEqual(c('/admin/account/add', {'csrf': csrf, 'name': 'x', 'new': 'long-enough-1', 'role': 'admin'}).status, 403)
                 self.assertIn('class="demo"', c('/contact/').text)
