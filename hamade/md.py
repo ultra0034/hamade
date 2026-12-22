@@ -56,6 +56,9 @@ def block(kind, text):
     if kind == 'stats':
         return '<dl class="stats">%s</dl>' % ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (inline(c[0]), inline(c[-1])) for c in (
             cells(x) for x in text.split('\n') if x.strip()))
+    if kind == 'split':                       # picture on the left, text on the right
+        pic, _, rest = text.strip().partition('\n')
+        return '<div class="split">%s<div class="split-t">%s</div></div>' % (render(pic), render(rest))
     return '<div class="cards">%s</div>' % ''.join(card(x) for x in re.split(r'^### ', text, flags=re.M)[1:])
 
 
@@ -77,7 +80,7 @@ def render(text):
         elif m := re.match(r'(#{2,4}) (.+)', ln):
             out.append('<h%d>%s</h%d>' % (len(m[1]), inline(m[2]), len(m[1])))
             i += 1
-        elif ln in (':::cards', ':::stats'):
+        elif ln in (':::cards', ':::stats', ':::split'):
             end = next((n for n in range(i + 1, len(lines)) if lines[n].strip() == ':::'), len(lines))
             out.append(block(ln[3:], '\n'.join(lines[i + 1:end])))
             i = end + 1

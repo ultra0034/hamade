@@ -50,7 +50,7 @@ $$('[data-md]').forEach(ta=>{
     button('太字',()=>ins('**','**','文字')),button('リスト',()=>ins(nl()+'- ','\n','項目')),
     button('カード',()=>ins(nl()+':::cards\n### ','\n説明を入力\n### カード2\n説明\n:::\n','カード1')),
     button('数字',()=>ins(nl()+':::stats\n','\n:::\n','創業 | 1963年')),
-    button('表',()=>ins(nl()+'| 項目 | 内容 |\n| --- | --- |\n| ',' | |\n','A')),button('リンク',()=>ins('[','](https://)','リンク')),
+    button('表',()=>ins(nl()+'| 項目 | 内容 |\n| --- | --- |\n| ',' | |\n','A')),button('写真＋文',async()=>{for(const f of await pick(IMG))ins(nl()+':::split\n![]('+(await upload(f)).url+')\n\n','\n:::\n','文章を入力')}),button('リンク',()=>ins('[','](https://)','リンク')),
     button('画像',async()=>{for(const f of await pick(IMG,true))ins(nl()+'!['+f.name.replace(/\.\w+$|[\[\]]/g,'')+']('+(await upload(f)).url+')\n')}),
     button('プレビュー',async()=>{if(pv.hidden)pv.innerHTML=(await api('/admin/preview',ta.value)).html;pv.hidden=!pv.hidden}));
 });
