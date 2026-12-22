@@ -338,9 +338,8 @@ def history():
         its = [h for h in rows if int(h['year']) // 10 * 10 == d]
         li = ''.join('<li class="era-item"><time>%s</time><ul>%s%s</ul></li>' % (
             h['year'], history_rows(h), '<li class="era-jp">%s</li>' % e(h['era']) if h.get('era') else '') for h in its)
-        ch += '''<section class="chapter"><div class="ch-stick" aria-hidden="true"><div class="ch-word">%ds</div></div>
-<div class="ch-body hist"><div class="wrap hist-grid"><div class="ch-head"><p class="eyebrow">%ds</p><h2>%s</h2></div><ol class="era-list">%s</ol></div></div></section>''' % (
-            d, d, decade(its[0]), li)
+        ch += '''<section class="era"><div class="wrap hist-grid"><div class="ch-head"><h2><b>%ds</b>%s</h2></div><ol class="era-list">%s</ol></div></section>''' % (
+            d, decade(its[0]), li)
     word = ''.join('<span style="--i:%d">%s</span>' % (i, c) for i, c in enumerate('History'))
     title = L('HAMADEの歴史', 'Our History')
     p = item('page', 'history-notes')

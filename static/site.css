@@ -190,14 +190,14 @@ img,svg{display:block;max-width:100%}
 .ph .chips{margin-top:22px}
 .crumb{position:absolute;left:var(--gutter);top:88px;font-size:13px;color:var(--muted)}
 .crumb a:hover{color:var(--fg)}.crumb i{margin:0 8px;font-style:normal;opacity:.5}
-.era-list{list-style:none;margin-top:36px}
+.era-list{list-style:none}
 .era-item{display:grid;grid-template-columns:96px 1fr;gap:24px;padding:26px 0;border-top:1px solid var(--line);opacity:.3;transition:opacity .5s}
 .era-item.on{opacity:1}
 .era-item time{font-size:24px;font-weight:900;letter-spacing:-0.03em;font-variant-numeric:tabular-nums}
 .era-item ul{list-style:none;display:grid;gap:8px}
 .era-item li{font-size:17px;font-weight:500;line-height:1.55}
 .ch-head .count{display:inline-block;margin-top:18px}
-.ch-body.hist{padding-top:18vh}
+.era{padding:clamp(56px,9vh,104px) 0}.era b{display:block;margin-bottom:14px;font-size:clamp(72px,9.5vw,148px);font-weight:900;letter-spacing:-0.05em;line-height:.9;color:var(--navy)}
 .hist-grid{display:grid;grid-template-columns:5fr 7fr;gap:clamp(32px,6vw,96px);align-items:start}
 .hist-grid .ch-head{grid-column:auto}
 
