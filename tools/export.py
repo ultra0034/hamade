@@ -4,6 +4,7 @@ python3 tools/export.py [--base /hamade]   ->   preview/, plus a root index.html
 Pictures and styles are not copied: pages use the repository's own static/ folder.
 """
 import argparse
+import hashlib
 import html
 import os
 import re
@@ -46,6 +47,11 @@ def convert(page, base):
     page = re.sub(r'(<form class="contact"[^>]*>)(.*?)</form>', lambda m: '<p><b>%s</b></p><form class="contact"><fieldset disabled style="border:0;padding:0;margin:0;min-width:0">%s</fieldset></form>' % (
         'プレビュー版のため、送信はできません。' if lang == 'ja' else 'This is a preview, so messages can’t be sent.', m[2]), page, flags=re.S)
     return page.replace('</body>', SAVE + '</body>')
+
+
+def fresh(page):
+    """Tag scripts and styles with their content hash, so browsers never keep an outdated copy."""
+    return re.sub(r'(/static/([\w-]+\.(?:js|css)))"', lambda m: '%s?v=%s"' % (m[1], hashlib.md5((ROOT / 'static' / m[2]).read_bytes()).hexdigest()[:8]), page)
 
 
 def admin_file(url):
@@ -100,7 +106,7 @@ def main():
             for u in urls:
                 f = OUT / unquote(u).strip('/') / 'index.html'
                 f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_text(convert(get(u), base), 'utf-8')
+                f.write_text(fresh(convert(get(u), base)), 'utf-8')
             # the admin, to look around in; admin-demo.js stands in for the server
             web = build_opener(HTTPCookieProcessor(CookieJar()))
             todo, seen = ['/admin/'], {}
@@ -114,7 +120,7 @@ def main():
                 seen[key] = u
                 f = OUT / key / 'index.html'
                 f.parent.mkdir(parents=True, exist_ok=True)
-                f.write_text(convert_admin(page, base), 'utf-8')
+                f.write_text(fresh(convert_admin(page, base)), 'utf-8')
                 todo += [html.unescape(x) for x in re.findall(r'href="(/admin[^"]*)"', page)]
         finally:
             srv.terminate()
