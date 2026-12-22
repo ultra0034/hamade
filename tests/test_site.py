@@ -143,8 +143,8 @@ class SiteTest(unittest.TestCase):
         self.assertIn('東和電機製作所', up['text'])
         path = self.slug(self.news(title='PDFのお知らせ', file=up['url'], file_text=up['text']))
         page = self.web(path).text
-        self.assertIn('テキストで読む', page)
-        self.assertIn('東和電機製作所', page.split('テキストで読む')[1])
+        self.assertIn('東和電機製作所', page.split('class="letter"')[1].split('</div>')[0])
+        self.assertIn(up['url'], page)
         self.assertEqual(self.web(up['url']).headers['Content-Type'], 'application/pdf')
         self.assertIn('PDFのお知らせ', self.web('/news/').text)
 
@@ -167,6 +167,7 @@ class SiteTest(unittest.TestCase):
         self.assertIn('日本語だけ', self.web('/news/').text)
         self.assertNotIn('日本語だけ', self.web('/en/').text)
         self.assertEqual(self.web('/en/news/').headers['Location'], '/news/')
+        self.assertIn('/en/supply-notice/', self.web('/en/').text)      # a pinned page still reaches English readers
         self.assertNotIn('class="langs"', self.admin('/admin/news/').text)
 
     def test_every_form_saves_unchanged(self):
@@ -195,6 +196,27 @@ class SiteTest(unittest.TestCase):
         self.assertEqual(c.login('ed', 'editor-pass-1'), 303)
         self.assertEqual(c('/admin/news/').status, 200)
         self.assertEqual(c('/admin/account/add', {'csrf': c.csrf, 'name': 'x', 'new': 'editor-pass-2', 'role': 'admin'}).status, 403)
+
+    def test_demo_mode(self):
+        self.assertIn('name="pw"', Client(self.base)('/admin/').text)        # off unless asked for
+        with socket.socket() as s:
+            s.bind(('127.0.0.1', 0))
+            port = s.getsockname()[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            p = subprocess.Popen([sys.executable, str(ROOT / 'server.py'), '--port', str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                 env={**os.environ, 'HAMADE_DATA': tmp, 'HAMADE_ADMIN_PASSWORD': PW, 'HAMADE_DEMO': '1'})
+            try:
+                time.sleep(1.5)
+                c = Client('http://127.0.0.1:%d' % port)
+                self.assertEqual(c('/admin/news/').headers['Location'], '/admin/news/')
+                page = c('/admin/news/').text
+                self.assertIn('데모 모드', page)
+                csrf = re.search(r'data-csrf="([^"]+)"', page)[1]
+                self.assertEqual(c('/admin/account/add', {'csrf': csrf, 'name': 'x', 'new': 'long-enough-1', 'role': 'admin'}).status, 403)
+                self.assertIn('class="demo"', c('/contact/').text)
+            finally:
+                p.terminate()
+                p.wait()
 
 
 if __name__ == '__main__':

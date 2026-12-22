@@ -1,0 +1,46 @@
+<!doctype html><html lang="ko" data-csrf="demo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>페이지 — 편집｜HAMADE</title><link rel="icon" href="/hamade/static/favicon.svg"><link rel="stylesheet" href="/hamade/static/admin.css"></head><body><div class="app"><aside><a class="brand" href="/hamade/preview/admin/"><img src="/hamade/static/logo-white.svg" alt="HAMADE" width="150" height="32"><small>관리자</small></a><nav><a href="/hamade/preview/admin/">대시보드</a><a href="/hamade/preview/admin/news/">공지사항</a><a href="/hamade/preview/admin/product/">제품</a><a href="/hamade/preview/admin/category/">제품 분야</a><a href="/hamade/preview/admin/page/" aria-current="page">페이지</a><a href="/hamade/preview/admin/faq/">FAQ</a><a href="/hamade/preview/admin/history/">연혁</a><a href="/hamade/preview/admin/inquiries/">문의함</a><a href="/hamade/preview/admin/settings/">사이트 설정</a></nav>
+<div class="foot"><a href="/hamade/preview/" target="_blank">사이트 보기 ↗</a><span><a href="#">한국어</a> · <a href="#">日本語</a></span>
+데모 모드</div></aside>
+<main><h1>페이지 — 편집</h1><form class="ed" method="post" action="/hamade/preview/admin/page/40/"><input type="hidden" name="csrf" value="demo"><input type="hidden" name="l" value="ja"><div class="main"><div class="f"><label for="f-title">제목 <i>*</i></label><input type="text" id="f-title" name="title" required value="会社概要"></div><div class="f"><label for="f-title_en">영문 큰 제목</label><input type="text" id="f-title_en" name="title_en" value="Profile"></div><div class="f"><label for="f-section">메뉴 위치 <i>*</i></label><select id="f-section" name="section" required><option value="company" selected>会社情報</option><option value="products">製品情報</option><option value="recruit">採用情報</option><option value="other">その他</option></select></div><div class="f"><label for="f-lead">소개 문구</label><textarea id="f-lead" name="lead" rows="5">函館を拠点に、全国6か所から海の現場を支えています。</textarea></div><div class="f"><label for="f-image">대표 이미지</label><div class="up" data-type="image"><input type="text" id="f-image" name="image" value=""><label class="drop">이미지를 끌어다 놓거나 클릭해서 선택<input type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><div class="pv"></div></div></div><div class="f"><label for="f-pinned">메인 화면 상단에 알림으로 표시</label><input type="checkbox" id="f-pinned" name="pinned" value="1"></div><div class="f"><label for="f-body">본문</label><textarea id="f-body" name="body" rows="14" data-md>:::stats
+創立 | 1963年
+従業員 | 83名
+資本金 | 9,900万円
+拠点 | 全国6か所
+:::
+
+| 商号 | 株式会社 東和電機製作所 |
+| 創立年月日 | 1963年12月23日 |
+| 資本金 | 9,900万円 |
+| 従業員 | 正社員64名・パート19名 |
+| 役員 | 会長　浜出 雄一&lt;br&gt;代表取締役社長　浜出 滋人&lt;br&gt;顧問　武田 三千雄 |
+| 主要納入先 | 全国漁業協同組合連合会&lt;br&gt;各県漁連・各漁業協同組合&lt;br&gt;玉陞貿易有限公司（台湾）&lt;br&gt;大手中国水産会社（大連・船山・その他） |
+| 技術提携先 | 三菱電機株式会社&lt;br&gt;日亜化学工業株式会社 |
+
+## 事業所
+:::cards
+### 函館本社
+〒040-0077 北海道函館市吉川町6-29
+TEL [0138-41-4410](tel:0138414410)&lt;br&gt;FAX 0138-41-2867
+[地図を見る](https://goo.gl/maps/3wFtaFNLwnMheXPk7)
+### 大畑出張所
+〒039-4401 青森県むつ市大畑町湊村187
+TEL [0175-34-4400](tel:0175344400)&lt;br&gt;FAX 0175-34-4400
+[地図を見る](https://goo.gl/maps/2HnnRLuJb8Bm3Eyr8)
+### 八戸営業所
+〒031-0811 青森県八戸市新湊3-8-14
+TEL [0178-34-6134](tel:0178346134)&lt;br&gt;FAX 0178-34-6106
+[地図を見る](https://goo.gl/maps/KNGikAWkd1g5kYMDA)
+### 小木営業所
+〒927-0553 石川県鳳珠郡能登町小木18-70-2
+TEL [0768-74-1138](tel:0768741138)&lt;br&gt;FAX 0768-74-1138
+[地図を見る](https://goo.gl/maps/AaXBNN5oTghwvjFk8)
+### 長万部営業所
+〒049-3511 北海道山越郡長万部町字大浜6-14
+TEL [01377-2-5886](tel:0137725886)&lt;br&gt;FAX 01377-2-3282
+[地図を見る](https://goo.gl/maps/VpSkH9QFwuZeth749)
+### 九州事業部
+〒820-1111 福岡県飯塚市勢田2593-47
+TEL [0948-52-8670](tel:0948528670)&lt;br&gt;FAX 0948-52-8671
+[地図を見る](https://maps.app.goo.gl/ZDgytXt4i3CzmFiG7)
+:::</textarea></div><div class="f"><label for="f-file">첨부 PDF</label><div class="up" data-type="file"><input type="text" id="f-file" name="file" value=""><label class="drop">PDF를 여기에 끌어다 놓거나 클릭해서 선택<input type="file" accept="application/pdf"></label><div class="pv"></div></div></div><div class="f"><label for="f-seo_desc">검색 설명문 (비우면 자동)</label><textarea id="f-seo_desc" name="seo_desc" rows="5"></textarea></div></div><div class="side"><p class="tagx">일본어 사이트</p><div class="f"><label for="f-status">상태</label><select id="f-status" name="status"><option value="published" selected>공개</option><option value="draft">비공개 (임시저장)</option></select></div><div class="f"><label for="f-slug">주소 (영문 소문자) <i>*</i></label><input type="text" id="f-slug" name="slug" required value="company/profile"><p class="hint">예: ex-1 → 주소에 쓰입니다</p></div><div class="f"><label for="f-sort">표시 순서 (작을수록 먼저)</label><input type="number" id="f-sort" name="sort" value="30"></div><button class="btn">저장</button><a class="btn sub" href="/hamade/preview/company/profile/" target="_blank">사이트에서 보기 ↗</a><button class="btn danger" formaction="/admin/page/40/delete" formnovalidate data-confirm="정말 삭제할까요? 되돌릴 수 없습니다.">삭제</button></div></form></main></div><script src="/hamade/static/admin-demo.js" data-base="/hamade"></script><script src="/hamade/static/admin.js"></script></body></html>

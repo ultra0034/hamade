@@ -128,6 +128,16 @@ def login(name, pw):
         return token
 
 
+def guest():
+    """Session for the shared demo editor. Its password is random and never shown."""
+    with connect() as c:
+        c.execute("INSERT OR IGNORE INTO users(name,pw,role) VALUES('demo',?,'editor')", (hash_pw(secrets.token_urlsafe(24)),))
+        c.execute('DELETE FROM sessions WHERE expires<?', (int(time.time()),))
+        token = secrets.token_urlsafe(32)
+        c.execute("INSERT INTO sessions SELECT ?,id,?,? FROM users WHERE name='demo'", (_digest(token), secrets.token_urlsafe(24), int(time.time()) + SESSION_SECONDS))
+        return token
+
+
 def _digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 

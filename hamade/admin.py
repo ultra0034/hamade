@@ -35,11 +35,15 @@ class View:
         links += [('/admin/%s/' % k, d['label'][self.l], k) for k, d in KINDS.items()]
         links += [('/admin/inquiries/', t('문의함', 'お問い合わせ') + (' <b class="n">%d</b>' % new if new else ''), 'inquiries'),
                   ('/admin/settings/', t('사이트 설정', 'サイト設定'), 'settings'), ('/admin/account/', t('계정', 'アカウント'), 'account')]
+        demo = self.u['name'] == 'demo'
+        if demo:
+            links.pop()
         nav = ''.join('<a href="%s"%s>%s</a>' % (h, ' aria-current="page"' if k == active else '', l) for h, l, k in links)
         return page_html(title, '''<div class="app"><aside><a class="brand" href="/admin/"><img src="/static/logo-white.svg" alt="HAMADE" width="150" height="32"><small>%s</small></a><nav>%s</nav>
 <div class="foot"><a href="/" target="_blank">%s ↗</a><span><a href="/admin/lang?to=ko">한국어</a> · <a href="/admin/lang?to=ja">日本語</a></span>
-<form method="post" action="/admin/logout">%s<button class="link">%s</button></form></div></aside>
-<main><h1>%s</h1>%s%s</main></div>''' % (t('관리자', '管理'), nav, t('사이트 보기', 'サイトを見る'), self.csrf(), t('로그아웃', 'ログアウト'),
+%s</div></aside>
+<main><h1>%s</h1>%s%s</main></div>''' % (t('관리자', '管理'), nav, t('사이트 보기', 'サイトを見る'),
+                                         t('데모 모드', 'デモモード') if demo else '<form method="post" action="/admin/logout">%s<button class="link">%s</button></form>' % (self.csrf(), t('로그아웃', 'ログアウト')),
                                          e(title), '<p class="msg" role="status">%s</p>' % e(msg) if msg else '', body), 'ko ja'.split()[self.l], self.u['csrf'])
 
     def tabs(self, path):

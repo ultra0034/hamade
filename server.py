@@ -22,6 +22,7 @@ REDIRECTS = json.loads((db.ROOT / 'content' / 'redirects.json').read_text('utf-8
 MAX_FORM, MAX_UPLOAD = 2 << 20, 200 << 20
 SECURE = os.environ.get('HAMADE_HTTPS') == '1'          # set behind an HTTPS proxy
 NOINDEX = os.environ.get('HAMADE_NOINDEX') == '1'     # keep a test site out of search results
+DEMO = os.environ.get('HAMADE_DEMO') == '1'           # anyone may use the admin without signing in: demos only
 PROXY = os.environ.get('HAMADE_TRUST_PROXY') == '1'     # take the client address from X-Forwarded-For
 CSP = ("default-src 'self'; img-src 'self' data: https:; media-src 'self' https:; object-src 'self'; frame-src 'self' https://www.youtube-nocookie.com; "
        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
@@ -273,6 +274,8 @@ class Handler(BaseHTTPRequestHandler):
         if p == '/admin/lang':
             to = 'ja' if self.q.get('to') == 'ja' else 'ko'
             return self.redirect('/admin/', [self.cookie('lang', to, 31536000)])
+        if not self.user and DEMO:
+            return self.redirect(self.path if re.match(r'/admin(?![\\/]{2})', self.path) else '/admin/', [self.cookie('hsid', db.guest(), db.SESSION_SECONDS, '/')])
         if not self.user:
             return self.page(admin.login_page(self.lang))
         site = 'en' if self.q.get('l') == 'en' else 'ja'

@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko" data-csrf="demo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>제품 분야 — 편집｜HAMADE</title><link rel="icon" href="/hamade/static/favicon.svg"><link rel="stylesheet" href="/hamade/static/admin.css"></head><body><div class="app"><aside><a class="brand" href="/hamade/preview/admin/"><img src="/hamade/static/logo-white.svg" alt="HAMADE" width="150" height="32"><small>관리자</small></a><nav><a href="/hamade/preview/admin/">대시보드</a><a href="/hamade/preview/admin/news/">공지사항</a><a href="/hamade/preview/admin/product/">제품</a><a href="/hamade/preview/admin/category/" aria-current="page">제품 분야</a><a href="/hamade/preview/admin/page/">페이지</a><a href="/hamade/preview/admin/faq/">FAQ</a><a href="/hamade/preview/admin/history/">연혁</a><a href="/hamade/preview/admin/inquiries/">문의함</a><a href="/hamade/preview/admin/settings/">사이트 설정</a></nav>
+<div class="foot"><a href="/hamade/preview/" target="_blank">사이트 보기 ↗</a><span><a href="#">한국어</a> · <a href="#">日本語</a></span>
+데모 모드</div></aside>
+<main><h1>제품 분야 — 편집</h1><form class="ed" method="post" action="/hamade/preview/admin/category/130/"><input type="hidden" name="csrf" value="demo"><input type="hidden" name="l" value="en"><div class="main"><div class="f"><label for="f-name">분야명 <i>*</i></label><input type="text" id="f-name" name="name" required value="Lighting"></div><div class="f"><label for="f-summary">카드용 짧은 소개</label><textarea id="f-summary" name="summary" rows="5">LED fishing lights and work lights for every job on board.</textarea></div><div class="f"><label for="f-lead">상세 페이지 소개</label><textarea id="f-lead" name="lead" rows="5">Bright, efficient and built for rough water.</textarea></div><div class="f"><label for="f-tag">강조 라벨</label><input type="text" id="f-tag" name="tag" value=""></div><div class="f"><label for="f-icon">아이콘</label><select id="f-icon" name="icon"><option value="squid">squid</option><option value="bulb" selected>bulb</option><option value="rod">rod</option><option value="fish">fish</option><option value="shell">shell</option><option value="drop">drop</option><option value="chip">chip</option><option value="box">box</option></select></div><div class="f"><label for="f-image">이미지</label><div class="up" data-type="image"><input type="text" id="f-image" name="image" value="/static/media/product_data/img/img_product_02.jpg"><label class="drop">이미지를 끌어다 놓거나 클릭해서 선택<input type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><div class="pv"></div></div></div><div class="f"><label for="f-body">상세 설명</label><textarea id="f-body" name="body" rows="14" data-md>## Why switch to HAMADE LEDs
+:::cards
+### Lower running costs
+LEDs draw less power than halogen or incandescent lamps and last far longer, so you save on both fuel and replacements.
+### Built to last
+Long-lived and maintenance-free. One unit even kept working after being submerged in a tsunami.
+### One controller, every light
+Dim or flash multiple lights from a single panel, and set them up the way you like to fish.
+:::
+
+## Pacific saury lighting system
+Control every light at once, or group them and run only the ones you need.
+
+![Pacific saury lighting system](/static/media/en/product_data/light/gyoto/img/img_04_en_blue.png)
+
+## Work light comparison
+|  | EFX24-1NA series | EFW24 series | NT40 series |
+| --- | --- | --- | --- |
+| Rated power | 100 W | 200 W | 40 W |
+| Dimensions (mm) | 230 × 398 × 102 | 356 × 446 × 68 | 157 × 307 × 62 |
+| Rated input | 24 V DC, single-phase 100/220 V AC | 24 V DC, single-phase 100/220 V AC | 24 V DC, single-phase 100 V AC |
+| Luminous flux | Approx. 15,000 lm | Approx. 30,000 lm | Approx. 6,000 lm |
+| Weight | 3.4 kg | 6.4 kg | 1.4 kg |
+
+## Work light wiring
+![AC input](/static/media/en/product_data/light/sagyoto/img/img_04_en_blue.png)
+![DC input](/static/media/en/product_data/light/sagyoto/img/img_05_en_blue.png)</textarea></div><div class="f"><label for="f-file">PDF 자료</label><div class="up" data-type="file"><input type="text" id="f-file" name="file" value=""><label class="drop">PDF를 여기에 끌어다 놓거나 클릭해서 선택<input type="file" accept="application/pdf"></label><div class="pv"></div></div></div><div class="f"><label for="f-seo_desc">검색 설명문 (비우면 자동)</label><textarea id="f-seo_desc" name="seo_desc" rows="5">LED fishing lights for Pacific saury and squid, underwater light systems and marine LED work lights from HAMADE, Japan.</textarea></div></div><div class="side"><p class="tagx">영어 사이트</p><div class="f"><label for="f-status">상태</label><select id="f-status" name="status"><option value="published" selected>공개</option><option value="draft">비공개 (임시저장)</option></select></div><div class="f"><label for="f-slug">주소 (영문 소문자) <i>*</i></label><input type="text" id="f-slug" name="slug" required value="lighting"><p class="hint">예: ex-1 → 주소에 쓰입니다</p></div><div class="f"><label for="f-sort">표시 순서 (작을수록 먼저)</label><input type="number" id="f-sort" name="sort" value="20"></div><button class="btn">저장</button><a class="btn sub" href="/hamade/preview/en/products/lighting/" target="_blank">사이트에서 보기 ↗</a><button class="btn danger" formaction="/admin/category/130/delete" formnovalidate data-confirm="정말 삭제할까요? 되돌릴 수 없습니다.">삭제</button></div></form></main></div><script src="/hamade/static/admin-demo.js" data-base="/hamade"></script><script src="/hamade/static/admin.js"></script></body></html>

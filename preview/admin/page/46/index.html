@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko" data-csrf="demo"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>페이지 — 편집｜HAMADE</title><link rel="icon" href="/hamade/static/favicon.svg"><link rel="stylesheet" href="/hamade/static/admin.css"></head><body><div class="app"><aside><a class="brand" href="/hamade/preview/admin/"><img src="/hamade/static/logo-white.svg" alt="HAMADE" width="150" height="32"><small>관리자</small></a><nav><a href="/hamade/preview/admin/">대시보드</a><a href="/hamade/preview/admin/news/">공지사항</a><a href="/hamade/preview/admin/product/">제품</a><a href="/hamade/preview/admin/category/">제품 분야</a><a href="/hamade/preview/admin/page/" aria-current="page">페이지</a><a href="/hamade/preview/admin/faq/">FAQ</a><a href="/hamade/preview/admin/history/">연혁</a><a href="/hamade/preview/admin/inquiries/">문의함</a><a href="/hamade/preview/admin/settings/">사이트 설정</a></nav>
+<div class="foot"><a href="/hamade/preview/" target="_blank">사이트 보기 ↗</a><span><a href="#">한국어</a> · <a href="#">日本語</a></span>
+데모 모드</div></aside>
+<main><h1>페이지 — 편집</h1><form class="ed" method="post" action="/hamade/preview/admin/page/46/"><input type="hidden" name="csrf" value="demo"><input type="hidden" name="l" value="ja"><div class="main"><div class="f"><label for="f-title">제목 <i>*</i></label><input type="text" id="f-title" name="title" required value="プライバシーポリシー"></div><div class="f"><label for="f-title_en">영문 큰 제목</label><input type="text" id="f-title_en" name="title_en" value="Privacy"></div><div class="f"><label for="f-section">메뉴 위치 <i>*</i></label><select id="f-section" name="section" required><option value="company">会社情報</option><option value="products">製品情報</option><option value="recruit">採用情報</option><option value="other" selected>その他</option></select></div><div class="f"><label for="f-lead">소개 문구</label><textarea id="f-lead" name="lead" rows="5"></textarea></div><div class="f"><label for="f-image">대표 이미지</label><div class="up" data-type="image"><input type="text" id="f-image" name="image" value=""><label class="drop">이미지를 끌어다 놓거나 클릭해서 선택<input type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label><div class="pv"></div></div></div><div class="f"><label for="f-pinned">메인 화면 상단에 알림으로 표시</label><input type="checkbox" id="f-pinned" name="pinned" value="1"></div><div class="f"><label for="f-body">본문</label><textarea id="f-body" name="body" rows="14" data-md>株式会社 東和電機製作所（以下「当社」といいます。）は、https://towa-denki.co.jp/（以下「本サービス」といいます。）におけるユーザーの個人情報の取扱いについて、以下のとおりプライバシーポリシー（以下「本ポリシー」といいます。）を定めます。
+
+## 個人情報
+
+「個人情報」とは、個人情報保護法にいう「個人情報」を指すものとし、生存する個人に関する情報であって、当該情報に含まれる氏名、生年月日、住所、電話番号、連絡先その他の記述等により特定の個人を識別できる情報及び容貌、指紋、声紋にかかるデータ、及び健康保険証の保険者番号などの当該情報単体から特定の個人を識別できる情報（個人識別情報）を指します。
+
+## 個人情報の収集方法
+
+当社は、お問い合わせをいただく際に氏名、生年月日、住所、電話番号、メールアドレスなどの個人情報をお尋ねすることがあります。
+
+## 個人情報を収集・利用する目的
+
+当社が個人情報を収集・利用する目的は、以下のとおりです。
+
+- お問い合わせに回答するため（本人確認を行うことを含む）
+- 製品のメンテナンス、重要なお知らせなど必要に応じたご連絡のため
+- 利用規約に違反したユーザーや、不正・不当な目的でサービスを利用しようとするユーザーの特定をし、ご利用をお断りするため
+
+上記の利用目的に付随する目的
+
+## 利用目的の変更
+
+当社は、利用目的が変更前と関連性を有すると合理的に認められる場合に限り、個人情報の利用目的を変更するものとします。利用目的の変更を行った場合には、変更後の目的について、当社所定の方法により、本ウェブサイト上に公表するものとします。
+
+## 個人情報の第三者提供
+
+当社は、次に掲げる場合を除いて、あらかじめユーザーの同意を得ることなく、第三者に個人情報を提供することはありません。ただし、個人情報保護法その他の法令で認められる場合を除きます。
+
+- 人の生命、身体または財産の保護のために必要がある場合であって、本人の同意を得ることが困難であるとき
+- 公衆衛生の向上または児童の健全な育成の推進のために特に必要がある場合であって、本人の同意を得ることが困難であるとき
+- 国の機関もしくは地方公共団体またはその委託を受けた者が法令の定める事務を遂行することに対して協力する必要がある場合であって、本人の同意を得ることにより当該事務の遂行に支障を及ぼすおそれがあるとき
+-  予め次の事項を告知あるいは公表し、かつ当社が個人情報保護委員会に届出をしたとき
+- 利用目的に第三者への提供を含むこと
+- 第三者に提供されるデータの項目
+- 第三者への提供の手段または方法
+- 本人の求めに応じて個人情報の第三者への提供を停止すること
+- 本人の求めを受け付ける方法
+
+前項の定めにかかわらず、次に掲げる場合には、当該情報の提供先は第三者に該当しないものとします。
+
+- 当社が利用目的の達成に必要な範囲内において個人情報の取扱いの全部または一部を委託する場合
+- 合併その他の事由による事業の承継に伴って個人情報が提供される場合
+- 個人情報を特定の者との間で共同して利用する場合であって、その旨並びに共同して利用される個人情報の項目、共同して利用する者の範囲、利用する者の利用目的および当該個人情報の管理について責任を有する者の氏名または名称について、あらかじめ本人に通知し、または本人が容易に知り得る状態に置いた場合
+
+## 個人情報の開示
+
+当社は、本人から個人情報の開示を求められたときは、本人に対し、遅滞なくこれを開示します。ただし、開示することにより次のいずれかに該当する場合は、その全部または一部を開示しないこともあり、開示しない決定をした場合には、その旨を遅滞なく通知します。
+
+- 本人または第三者の生命、身体、財産その他の権利利益を害するおそれがある場合
+- 当社の業務の適正な実施に著しい支障を及ぼすおそれがある場合
+- その他法令に違反することとなる場合
+
+前項の定めにかかわらず、履歴情報および特性情報などの個人情報以外の情報については、原則として開示いたしません。
+
+## 個人情報の訂正および削除
+
+ユーザーは、当社の保有する自己の個人情報が誤った情報である場合には、当社が定める手続きにより、当社に対して個人情報の訂正、追加または削除（以下、「訂正等」といいます。）を請求することができます。
+
+## 個人情報の利用停止等
+
+- 当社は、本人から個人情報が利用目的の範囲を超えて取り扱われているという理由、または不正の手段により取得されたものであるという理由により、その利用の停止または消去（以下、「利用停止等」といいます。）を求められた場合には、遅滞なく必要な調査を行います。
+- 前項の調査結果に基づき、その請求に応じる必要があると判断した場合には、遅滞なく、当該個人情報の利用停止等を行います。 当社は、前項の規定に基づき利用停止等を行った場合、または利用停止等を行わない旨の決定をしたときは、遅滞なく、これをユーザーに通知します。
+- 前2項にかかわらず、利用停止等に多額の費用を有する場合その他利用停止等を行うことが困難な場合であって、ユーザーの権利利益を保護するために必要なこれに代わるべき措置をとれる場合は、この代替策を講じるものとします。
+
+## プライバシーポリシーの変更
+
+- 本ポリシーの内容は、法令その他本ポリシーに別段の定めのある事項を除いて、ユーザーに通知することなく、変更することができるものとします。
+- 当社が別途定める場合を除いて、変更後のプライバシーポリシーは、本ウェブサイトに掲載したときから効力を生じるものとします。
+
+## お問い合わせ窓口
+
+本ポリシーに関するお問い合わせは、下記の窓口までお願いいたします。
+
+株式会社 東和電機製作所&lt;br&gt; 〒040-0077 北海道函館市吉川町6-29 TEL 0138-41-4410</textarea></div><div class="f"><label for="f-file">첨부 PDF</label><div class="up" data-type="file"><input type="text" id="f-file" name="file" value=""><label class="drop">PDF를 여기에 끌어다 놓거나 클릭해서 선택<input type="file" accept="application/pdf"></label><div class="pv"></div></div></div><div class="f"><label for="f-seo_desc">검색 설명문 (비우면 자동)</label><textarea id="f-seo_desc" name="seo_desc" rows="5"></textarea></div></div><div class="side"><p class="tagx">일본어 사이트</p><div class="f"><label for="f-status">상태</label><select id="f-status" name="status"><option value="published" selected>공개</option><option value="draft">비공개 (임시저장)</option></select></div><div class="f"><label for="f-slug">주소 (영문 소문자) <i>*</i></label><input type="text" id="f-slug" name="slug" required value="privacy"><p class="hint">예: ex-1 → 주소에 쓰입니다</p></div><div class="f"><label for="f-sort">표시 순서 (작을수록 먼저)</label><input type="number" id="f-sort" name="sort" value="90"></div><button class="btn">저장</button><a class="btn sub" href="/hamade/preview/privacy/" target="_blank">사이트에서 보기 ↗</a><button class="btn danger" formaction="/admin/page/46/delete" formnovalidate data-confirm="정말 삭제할까요? 되돌릴 수 없습니다.">삭제</button></div></form></main></div><script src="/hamade/static/admin-demo.js" data-base="/hamade"></script><script src="/hamade/static/admin.js"></script></body></html>

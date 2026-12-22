@@ -1,4 +1,4 @@
-# Trial deployment. For production add a persistent disk, point HAMADE_DATA at it and remove HAMADE_NOINDEX.
+# Trial deployment. For production add a persistent disk, point HAMADE_DATA at it and remove HAMADE_NOINDEX and HAMADE_DEMO.
 services:
   - type: web
     name: hamade
@@ -15,6 +15,8 @@ services:
       - key: HAMADE_TRUST_PROXY
         value: "1"
       - key: HAMADE_NOINDEX
+        value: "1"
+      - key: HAMADE_DEMO     # admin opens without a password; remove for production
         value: "1"
       - key: HAMADE_ADMIN_PASSWORD
         generateValue: true

@@ -68,6 +68,7 @@ KINDS = {
             f('section', '메뉴 위치', 'メニュー', 'select', options='sections', req=1),
             f('lead', '소개 문구', 'リード文', 'area'),
             f('image', '대표 이미지', 'メイン画像', 'image'),
+            f('pinned', '메인 화면 상단에 알림으로 표시', 'トップ上部にお知らせとして表示', 'check'),
             f('body', '본문', '本文', 'md'),
             f('file', '첨부 PDF', '添付PDF', 'file'),
             f('seo_desc', '검색 설명문 (비우면 자동)', '検索用説明文（空欄で自動）', 'area'),

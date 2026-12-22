@@ -1,10 +1,11 @@
 """Public site rendering."""
 import json
+import os
 import re
 import time
 from contextvars import ContextVar
 from html import escape as e
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 
 from . import db, md
 from .schema import SECTIONS
@@ -62,7 +63,7 @@ def lines(s):
 def nav_groups():
     """[(label, href, key, [(label, href)])] — built from content, so new pages appear in the menu by themselves."""
     pages, out = items('page'), []
-    group = lambda key: [(p['title'], U('/%s/' % p['slug'])) for p in pages if p.get('section') == key and not p['slug'].endswith('-notes')]
+    group = lambda key: [(p['title'], U('/%s/' % p['slug'])) for p in pages if p.get('section') == key and not p.get('pinned') and not p['slug'].endswith('-notes')]
     for key, label in SECTIONS[LANG.get()][:3]:
         sub = group(key)
         if key == 'company':
@@ -71,7 +72,9 @@ def nav_groups():
             sub = [(c['name'], U('/products/%s/' % c['slug'])) for c in items('category')] + sub
         if sub:
             out.append((label, U('/products/') if key == 'products' else sub[0][1], key, sub))
-    out.insert(2, (L('お知らせ', 'News (Japanese)'), '/news/', 'news', []))     # Japanese only
+    pinned = [(p['title'], U('/%s/' % p['slug'])) for p in pages if p.get('pinned')]
+    news_sub = [] if LANG.get() == 'ja' else pinned + [('All news (Japanese)', '/news/')]      # notices are Japanese only
+    out.insert(2, (L('お知らせ', 'News'), news_sub[0][1] if news_sub else '/news/', 'news', news_sub))
     other = group('other')
     if items('faq'):
         other.insert(0, (L('よくあるご質問', 'FAQ'), U('/faq/')))
@@ -181,12 +184,47 @@ def pdf_box(src, title, view=True):
         u, L('PDFを開く', 'Open PDF') if view else L('カタログを見る（PDF）', 'View brochure (PDF)'), u, L('ダウンロード', 'Download'))
 
 
+CLOSING = {'敬具', '謹白', '敬白', '草々', '以上', '拝具'}
+
+
 def pdf_text(text):
-    if not (text or '').strip():
+    """Set the text of a PDF letter for reading: letterhead, heading, paragraphs, closing word."""
+    blocks = [lines(x) for x in re.split(r'\n\s*\n', (text or '').replace('\r\n', '\n')) if x.strip()]
+    if not blocks:
         return ''
-    paras = [x for x in text.replace('\r\n', '\n').split('\n\n') if x.strip()]
-    return '<section class="pdf-text"><h2 class="sec">%s</h2>%s</section>' % (L('テキストで読む', 'Read as text'), ''.join(
-        '<p>%s</p>' % '<br>'.join(e(x) for x in lines(p)) for p in paras))
+    out = ''
+    if len(blocks) > 1 and all(len(x) <= 40 for x in blocks[0]):
+        out = '<p class="l-head">%s</p>' % '<br>'.join(e(x) for x in blocks.pop(0))
+    for b in blocks:
+        for n, x in enumerate(b):
+            if n == 0 and len(b) > 1 and len(x) <= 45 and re.search(r'(案内|お知らせ|お願い|について|の件|通知|ご報告|ご連絡)$', x):
+                out += '<h2>%s</h2>' % e(x)
+            else:
+                out += '<p%s>%s</p>' % (' class="l-end"' if x in CLOSING else '', e(x))
+    return '<div class="letter">%s</div>' % out
+
+
+def file_size(url):
+    for prefix, base in (('/uploads/', db.UPLOADS), ('/static/', db.ROOT / 'static')):
+        f = base / unquote(url)[len(prefix):]
+        if url.startswith(prefix) and '..' not in url and f.is_file():
+            n = f.stat().st_size
+            return ' · %.1f MB' % (n / 1048576) if n >= 1048576 else ' · %d KB' % max(1, n // 1024)
+    return ''
+
+
+def notice(meta, title, main, file='', readable=True, foot=''):
+    """Two-column notice: facts and the attachment beside the text. The PDF itself opens on demand when the text can be read."""
+    side = view = ''
+    if file:
+        u = e(md.safe_url(file))
+        side = '''<div class="att"><span class="att-i" aria-hidden="true">PDF</span><div><b>%s</b><small>PDF%s</small></div>
+<a class="pill" href="%s" target="_blank" rel="noopener">%s</a><a class="pill ghost" href="%s" download>%s</a></div>''' % (
+            L('添付資料', 'Original document'), file_size(file), u, L('PDFを開く', 'Open PDF'), u, L('ダウンロード', 'Download'))
+        view = '<object data="%s#view=FitH" type="application/pdf" aria-label="%s"><p>%s</p></object>' % (u, e(title), L(
+            'この端末ではPDFを画面内に表示できません。「PDFを開く」からご覧ください。', 'This device can’t show the PDF here. Use “Open PDF” instead.'))
+        view = '<details class="pdf"%s><summary>%s</summary>%s</details>' % ('' if readable else ' open', L('PDFの原本をこのページで見る', 'View the original PDF on this page'), view)
+    return '<article class="wrap sub nt"><aside class="nt-side"><div class="nt-meta">%s</div>%s</aside><div class="nt-main">%s%s%s</div></article>' % (meta, side, main, view, foot)
 
 
 def day(iso):
@@ -265,6 +303,7 @@ def home():
         '' if n else ' active', e(h), n + 1, l, t, g) for n, (l, h, t, g) in enumerate(p for p in pan if p[1]))
     news_all = news_sorted() if LANG.get() == 'ja' else []
     pin = ''.join('<a href="%s"><span class="flag hot">%s</span>%s<i>→</i></a>' % (e(U('/news/%s/' % n['slug'])), e(n.get('tag') or ''), e(n['title'])) for n in news_all if n.get('pinned'))
+    pin += ''.join('<a href="%s"><span class="flag hot">%s</span>%s<i>→</i></a>' % (e(U('/%s/' % p['slug'])), L('重要', 'Important'), e(p['title'])) for p in items('page') if p.get('pinned'))
     latest = '' if LANG.get() == 'en' else '''<section class="news" id="news"><div class="wrap"><div class="news-top"><div><p class="eyebrow">News</p><h2>お知らせ</h2></div><a class="more" href="/news/">すべて見る →</a></div><div class="news-list">%s</div></div></section>
 ''' % (news_rows(news_all[:5]) or '<p class="empty">現在お知らせはありません。</p>')
     body = f'''<section class="hero" id="hero" aria-label="{e(s.get('company', ''))}"><div class="hero-stick">
@@ -387,6 +426,13 @@ def product(cat, slug, drafts=False):
          'additionalProperty': [{'@type': 'PropertyValue', 'name': x[0], 'value': ' '.join(x[1:])} for x in specs if len(x) > 1]}], path='/products/%s/%s/' % (cat, slug) if both('product', slug) else None)
 
 
+def excerpt(n):
+    text = summary(re.sub(r'!?\[[^\]]*\]\([^)]*\)', '', n.get('body') or ''), 90)
+    if not text and n.get('file_text'):       # skip the letterhead and greeting
+        text = summary(next((x for x in lines(n['file_text']) if len(x) > 60), ''), 90)
+    return text
+
+
 def news_index(q):
     rows = news_sorted()
     tags = list(dict.fromkeys(n.get('tag') for n in rows if n.get('tag')))
@@ -396,23 +442,36 @@ def news_index(q):
     per = 20
     last = max(1, -(-len(rows) // per))
     page = min(max(1, int(q['page']) if q.get('page', '').isdecimal() else 1), last)
-    url = lambda **k: U('/news/?') + urlencode({a: b for a, b in k.items() if b})
-    tabs = ''.join('<a href="%s"%s>%s</a>' % (e(url(tag=t)) if t else U('/news/'), ' aria-current="true"' if t == tag else '', e(t or L('すべて', 'All'))) for t in [''] + tags)
+    url = lambda **k: '/news/?' + urlencode({a: b for a, b in k.items() if b})
+    tabs = ''.join('<a href="%s"%s>%s</a>' % (e(url(tag=t)) if t else '/news/', ' aria-current="true"' if t == tag else '', e(t or 'すべて')) for t in [''] + tags)
     pg = ''.join('<a href="%s"%s>%d</a>' % (e(url(tag=tag, page=n)), ' aria-current="page"' if n == page else '', n) for n in range(1, last + 1))
-    title = L('お知らせ', 'News')
-    return layout(title, head(title, 'News', [(title, None)]) + '<div class="wrap sub"><nav class="tabs" aria-label="Category">%s</nav><div class="news-list">%s</div>%s</div>' % (
-        tabs, news_rows(rows[(page - 1) * per:page * per]) or '<p class="empty">%s</p>' % L('お知らせはありません。', 'No news yet.'),
-        '<nav class="pager" aria-label="Pages">%s</nav>' % pg if last > 1 else ''), 'news')
+    top = ''.join('<a class="nl-top" href="/news/%s/"><span class="nl-k"><span class="flag hot">%s</span><time datetime="%s">%s</time></span><b>%s</b><p>%s</p><span class="go">詳しく見る <i>→</i></span></a>' % (
+        e(n['slug']), e(n.get('tag') or 'お知らせ'), e(n['date']), day(n['date']), e(n['title']), e(excerpt(n))) for n in rows if n.get('pinned')) if page == 1 and not tag else ''
+    years = {}
+    for n in rows[(page - 1) * per:page * per]:
+        years.setdefault(n['date'][:4], []).append(n)
+    groups = ''.join('<section class="nl-y"><h2>%s</h2><div>%s</div></section>' % (e(y), ''.join(
+        '<a href="/news/%s/"><time datetime="%s">%s</time><span class="nl-b"><span class="flag%s">%s</span><b>%s%s</b>%s</span><i aria-hidden="true">→</i></a>' % (
+            e(n['slug']), e(n['date']), day(n['date'])[5:], ' hot' if n.get('tag') == '重要' else '', e(n.get('tag') or 'お知らせ'), e(n['title']),
+            ' <em class="is-pdf">PDF</em>' if n.get('file') else '', '<small>%s</small>' % e(x) if (x := excerpt(n)) else '') for n in ns)) for y, ns in years.items())
+    title = 'お知らせ'
+    return layout(title, head(title, 'News', [(title, None)]) + '<div class="wrap sub">%s<nav class="tabs" aria-label="カテゴリー">%s</nav>%s%s</div>' % (
+        top, tabs, groups or '<p class="empty">お知らせはありません。</p>', '<nav class="pager" aria-label="ページ">%s</nav>' % pg if last > 1 else ''), 'news')
 
 
 def news(slug, drafts=False):
     n = item('news', slug, drafts)
     if not n:
         return None
-    body = head(n['title'], 'News', [(L('お知らせ', 'News'), U('/news/')), (n['title'], None)]) + '''<article class="wrap sub narrow">
-<p class="n-meta"><time datetime="%s">%s</time><span class="flag">%s</span></p><div class="prose">%s</div>%s<p class="back"><a class="pill ghost" href="%s">← %s</a></p></article>''' % (
-        e(n['date']), day(n['date']), e(n.get('tag') or L('お知らせ', 'News')), md.render(n.get('body')), pdf_box(n.get('file'), n['title']) + pdf_text(n.get('file_text')),
-        U('/news/'), L('お知らせ一覧', 'All news'))
+    rows = news_sorted()
+    at = next((i for i, x in enumerate(rows) if x['id'] == n['id']), None)
+    near = [] if at is None else [(k, rows[i]) for k, i in (('前のお知らせ', at + 1), ('次のお知らせ', at - 1)) if 0 <= i < len(rows)]
+    foot = '<nav class="nt-nav" aria-label="前後のお知らせ">%s</nav><p class="back"><a class="pill ghost" href="/news/">お知らせ一覧</a></p>' % ''.join(
+        '<a href="/news/%s/"><small>%s</small><b>%s</b></a>' % (e(x['slug']), k, e(x['title'])) for k, x in near)
+    text = pdf_text(n.get('file_text'))
+    body = head(n['title'], 'News', [('お知らせ', '/news/'), (n['title'], None)]) + notice(
+        '<span class="flag%s">%s</span><time datetime="%s">%s</time>' % (' hot' if n.get('tag') == '重要' else '', e(n.get('tag') or 'お知らせ'), e(n['date']), day(n['date'])),
+        n['title'], ('<div class="prose">%s</div>' % md.render(n['body']) if (n.get('body') or '').strip() else '') + text, n.get('file'), bool(text), foot)
     return layout(n['title'], body, 'news', n.get('seo_desc') or n.get('body') or n.get('file_text') or n['title'], kind='article', ld=[
         crumbs_ld([(L('お知らせ', 'News'), U('/news/')), (n['title'], None)]),
         {'@type': 'NewsArticle', 'headline': n['title'], 'datePublished': n['date'], 'dateModified': time.strftime('%Y-%m-%d', time.gmtime(n['updated_at'])), 'inLanguage': LANG.get(),
@@ -434,7 +493,11 @@ def page(slug, drafts=False):
     tabs = ''.join('<a href="%s"%s>%s</a>' % (e(h), ' aria-current="page"' if h == here else '', e(l)) for l, h in sub)
     first = U('/products/') if key == 'products' else sub[0][1] if sub else ''
     crumbs = ([(label, first)] if sub and first != here else []) + [(p['title'], None)]
-    body = head(p['title'], p.get('title_en') or key.title(), crumbs, p.get('lead')) + '<div class="wrap sub">%s%s<div class="prose">%s</div>%s</div>' % (
+    if p.get('pinned'):
+        body = head(p['title'], p.get('title_en') or 'Notice', crumbs, p.get('lead')) + notice(
+            '<span class="flag hot">%s</span>' % L('重要', 'Important'), p['title'], '<div class="prose">%s</div>' % md.render(p.get('body')), p.get('file'))
+    else:
+        body = head(p['title'], p.get('title_en') or key.title(), crumbs, p.get('lead')) + '<div class="wrap sub">%s%s<div class="prose">%s</div>%s</div>' % (
         '<nav class="tabs" aria-label="%s">%s</nav>' % (label, tabs) if len(sub) > 1 else '',
         '<figure class="lead-img">%s</figure>' % pic(p['image'], p['title']) if p.get('image') else '',
         md.render(p.get('body')), pdf_box(p.get('file'), p['title']))
@@ -465,7 +528,8 @@ def contact(vals=None, errors=None, done=False, type_=''):
             fs += '<div class="fld"><label for="c-%s">%s%s</label><div>%s%s</div></div>' % (
                 k, label, '<span class="req">%s</span>' % L('必須', 'Required') if req else '', inp, '<p class="err" id="e-%s">%s</p>' % (k, errors[k]) if k in errors else '')
         privacy = '<a href="%s">%s</a>' % (U('/privacy/'), L('プライバシーポリシー', 'Privacy Policy'))
-        inner = '''%s<form class="contact" method="post" action="%s">%s<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        demo = '<p class="demo">%s</p>' % L('デモサイトです。送信内容は誰でも見られるため、個人情報は入力しないでください。', 'This is a demo site. Anyone can read what you send, so please don’t enter personal information.') if os.environ.get('HAMADE_DEMO') == '1' else ''
+        inner = demo + '''%s<form class="contact" method="post" action="%s">%s<div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
 <p class="note">%s</p><button class="pill big">%s</button></form><div class="prose more-body">%s</div>''' % (
             '<p class="err top" role="alert">%s</p>' % errors.get('form', L('入力内容をご確認ください。', 'Please check the fields below.')) if errors else '', U('/contact/'), fs,
             L('個人情報の取り扱いについては、%sをご確認ください。' % privacy, 'See our %s for how we handle your information.' % privacy), L('送信する', 'Send message'), md.render(s.get('contact_body')))

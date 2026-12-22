@@ -13,9 +13,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from http.cookiejar import CookieJar
 from pathlib import Path
 from urllib.parse import unquote
-from urllib.request import Request, urlopen
+from urllib.request import HTTPCookieProcessor, Request, build_opener, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'preview'
@@ -40,10 +41,39 @@ def convert(page, base):
     # test copy: keep it out of search, and do not pretend to accept messages
     page = re.sub(r'<link rel="(?:canonical|alternate)"[^>]*>|<meta property="og:(?:url|image)"[^>]*>|<script type="application/ld\+json">.*?</script>', '', page, flags=re.S)
     page = page.replace('<head>', '<head><meta name="robots" content="noindex">', 1)
+    page = re.sub(r'<p class="demo">.*?</p>', '', page)
     lang = re.search(r'<html lang="(\w+)"', page)[1]
     page = re.sub(r'(<form class="contact"[^>]*>)(.*?)</form>', lambda m: '<p><b>%s</b></p><form class="contact"><fieldset disabled style="border:0;padding:0;margin:0;min-width:0">%s</fieldset></form>' % (
         'プレビュー版のため、送信はできません。' if lang == 'ja' else 'This is a preview, so messages can’t be sent.', m[2]), page, flags=re.S)
     return page.replace('</body>', SAVE + '</body>')
+
+
+def admin_file(url):
+    """/admin/news/?l=en -> admin/news/en  (query strings do not exist on a static host)"""
+    path, _, q = url.partition('?')
+    lang = re.search(r'(?:^|&)l=(ja|en)', q)
+    return path.strip('/') + ('/en' if lang and lang[1] == 'en' else '')
+
+
+def convert_admin(page, base):
+    home = base + '/preview'
+
+    def link(m):
+        attr, url = m[1], html.unescape(m[2])
+        if url.startswith('/static/'):
+            url = base + url
+        elif url.startswith('/admin/lang') or url.startswith('/uploads/'):
+            url = '#'
+        elif url.startswith('/admin'):
+            url = home + '/' + admin_file(url) + '/'
+        else:
+            url = home + url
+        return '%s="%s"' % (attr, html.escape(url))
+    # link targets only: field values keep the real addresses
+    page = re.sub(r'\b(href|src|action)="(/[^"]*)"', link, page)
+    page = re.sub(r'data-csrf="[^"]*"', 'data-csrf="demo"', page)
+    page = re.sub(r'name="csrf" value="[^"]*"', 'name="csrf" value="demo"', page)
+    return page.replace('<script src="%s/static/admin.js"' % base, '<script src="%s/static/admin-demo.js" data-base="%s"></script><script src="%s/static/admin.js"' % (base, base, base), 1)
 
 
 def main():
@@ -55,7 +85,7 @@ def main():
         port = s.getsockname()[1]
     with tempfile.TemporaryDirectory() as tmp:
         srv = subprocess.Popen([sys.executable, str(ROOT / 'server.py'), '--port', str(port)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                               env={**os.environ, 'HAMADE_DATA': tmp, 'HAMADE_ORIGIN': ORIGIN, 'HAMADE_ADMIN_PASSWORD': 'export-only-unused'})
+                               env={**os.environ, 'HAMADE_DATA': tmp, 'HAMADE_ORIGIN': ORIGIN, 'HAMADE_DEMO': '1', 'HAMADE_ADMIN_PASSWORD': 'export-only-unused'})
         try:
             def get(path):
                 with urlopen(Request('http://127.0.0.1:%d%s' % (port, path)), timeout=20) as r:
@@ -71,13 +101,28 @@ def main():
                 f = OUT / unquote(u).strip('/') / 'index.html'
                 f.parent.mkdir(parents=True, exist_ok=True)
                 f.write_text(convert(get(u), base), 'utf-8')
+            # the admin, to look around in; admin-demo.js stands in for the server
+            web = build_opener(HTTPCookieProcessor(CookieJar()))
+            todo, seen = ['/admin/'], {}
+            while todo:
+                u = todo.pop()
+                key = admin_file(u)
+                if key in seen or re.match(r'/admin/(lang|logout|account)', u):
+                    continue
+                with web.open('http://127.0.0.1:%d%s' % (port, u), timeout=20) as r:
+                    page = r.read().decode()
+                seen[key] = u
+                f = OUT / key / 'index.html'
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(convert_admin(page, base), 'utf-8')
+                todo += [html.unescape(x) for x in re.findall(r'href="(/admin[^"]*)"', page)]
         finally:
             srv.terminate()
             srv.wait()
     home = base + '/preview'
     (ROOT / 'index.html').write_text(DETECT % (home, home, home), 'utf-8')
     (ROOT / '.nojekyll').touch()
-    print(len(urls), 'pages ->', OUT)
+    print(len(urls), 'pages +', len(seen), 'admin ->', OUT)
 
 
 if __name__ == '__main__':
