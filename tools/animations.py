@@ -498,7 +498,7 @@ def day():
 
 def night():
     dur, sx, sy, k = 12, 490, 226, .72
-    lit = lambda t: ease(t, .24, .36) - ease(t, .95, 1)
+    lit = lambda t: ease(t, .44, .56) - ease(t, .95, 1)
     body = '<defs><radialGradient id="glow"><stop stop-color="#fff0b8" stop-opacity=".85"/><stop offset=".5" stop-color="#ffe08a" stop-opacity=".3"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>'
     body += '<rect width="800" height="560" fill="#0a1f4d" stroke="none"/><path d="M150 82A36 36 0 1 0 184 134 44 44 0 0 1 150 82Z" fill="%s" stroke="none"/>' % GOLD
     body += ''.join('<circle cx="%d" cy="%d" r="2" fill="#fff" stroke="none">%s</circle>' % (x, y, an('opacity', lambda t: '%.2f' % (.5 + .5 * sin(2 * pi * (3 * t + x / 90))), dur)) for x, y in ((60, 190), (250, 100), (330, 160), (560, 90), (700, 130), (760, 200)))
@@ -508,13 +508,13 @@ def night():
     rope = lambda t: 'M%s L%s' % (num(sx - 296 * k, sy - 8 + bob(t, dur)), num(*end(t)))
     body += '<path d="%s" stroke="#c9d6ec" stroke-width="2">%s</path><g>%s<g>%s%s</g></g>' % (rope(0), an('d', rope, dur), move('translate', lambda t: num(*end(t)), dur), an('opacity', lambda t: '%.2f' % down(t), dur), '<g transform="scale(.62)">%s</g>' % chute(''))
     for n, (x, y, fx, fy) in enumerate(((-150, 90, -330, 60), (-96, 140, -300, 130), (-40, 84, -120, 190), (16, 132, 60, 200), (70, 88, 230, 150), (124, 138, 260, 60), (160, 96, 300, 110))):
-        come = lambda t: ease(t, .34 + .02 * n, .62 + .02 * n)
-        up = lambda t: -50 * ease(t, .74, .94) * (n % 2)
+        come = lambda t: ease(t, .52 + .015 * n, .74 + .015 * n)
+        up = lambda t: -50 * ease(t, .8, .94) * (n % 2)
         body += '<g>%s%s%s</g>' % (move('translate', lambda t: num(sx + x + fx * (1 - come(t)), 330 + y + fy * (1 - come(t)) * .4 + up(t) + 5 * sin(2 * pi * (4 * t + n / 7))), dur), an(
             'opacity', lambda t: '%.2f' % (come(t) if t < .94 else come(t) * (1 - t) / .06), dur), squid(0, 0, 40 if fx < 0 else -40, .8))
-    body += fishing_lines(sx, sy, k, lambda t, n: max(0, 190 * (ease(t, .6, .7) - ease(t, .93, .99)) + 14 * sin(2 * pi * (18 * t + n / 4)) * bump(t, .7, .93, .03)), lambda t: bump(t, .6, .99, .02), dur)
+    body += fishing_lines(sx, sy, k, lambda t, n: max(0, 190 * (ease(t, .24, .34) - ease(t, .93, .99)) + 14 * sin(2 * pi * (18 * t + n / 4)) * bump(t, .34, .93, .03)), lambda t: bump(t, .24, .99, .02), dur)
     body += '<g>%s<g transform="scale(%g)">%s</g></g>' % (move('translate', lambda t: num(sx, sy + bob(t, dur)), dur), k, ship(lit, dur))
-    save('op-night', '漂流操業：アンカーで船を安定させ、漁灯でイカを集めて釣る', body + steps(('アンカー投入', '漁灯点灯', 'イカが集まる', '運転'), ((0, .23), (.23, .36), (.36, .64), (.64, 1)), dur), 560, '#0a1f4d')
+    save('op-night', '漂流操業：アンカーで船を安定させ、釣り機を運転し、漁灯を点けてイカを集める', body + steps(('アンカー投入', '運転開始', '漁灯点灯', 'イカが集まる'), ((0, .23), (.23, .43), (.43, .58), (.58, 1)), dur), 560, '#0a1f4d')
 
 
 # ---- small pictures for cards, no words so both languages share them ----
